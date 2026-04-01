@@ -1,22 +1,376 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Document</title>
+  <title>3D 恋爱元素相册</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: "Microsoft YaHei", Arial, sans-serif;
+      background:
+        radial-gradient(circle at 18% 14%, rgba(255, 156, 212, 0.22), transparent 34%),
+        radial-gradient(circle at 84% 20%, rgba(150, 211, 255, 0.22), transparent 32%),
+        linear-gradient(150deg, #0f1020 0%, #1c1d38 46%, #0d0d19 100%);
+      color: #fff;
+      overflow: hidden;
+    }
+
+    .hud {
+      position: fixed;
+      left: 18px;
+      top: 18px;
+      z-index: 30;
+      background: rgba(8, 12, 30, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(10px);
+      border-radius: 14px;
+      padding: 12px 14px;
+      width: min(560px, calc(100vw - 36px));
+    }
+
+    .hud-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 10px;
+      gap: 10px;
+    }
+
+    .title {
+      font-size: clamp(18px, 2.4vw, 28px);
+      font-weight: 700;
+      letter-spacing: 0.6px;
+    }
+
+    .sub {
+      font-size: 12px;
+      opacity: 0.85;
+    }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .controls button {
+      border: 0;
+      padding: 8px 11px;
+      border-radius: 9px;
+      color: #fff;
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.11);
+      transition: background 0.2s ease, transform 0.2s ease;
+      font-size: 13px;
+    }
+
+    .controls button:hover {
+      background: rgba(255, 255, 255, 0.22);
+      transform: translateY(-1px);
+    }
+
+    .controls button.active {
+      background: linear-gradient(135deg, rgba(255, 114, 182, 0.9), rgba(101, 170, 255, 0.9));
+    }
+
+    .stage-wrap {
+      width: 100vw;
+      height: 100vh;
+      display: grid;
+      place-items: center;
+      perspective: 2200px;
+      overflow: hidden;
+    }
+
+    .stage {
+      position: relative;
+      width: 0;
+      height: 0;
+      transform-style: preserve-3d;
+    }
+
+    .card {
+      position: absolute;
+      left: -80px;
+      top: -106px;
+      width: 160px;
+      height: 212px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.35);
+      background: rgba(255, 255, 255, 0.08);
+      transition: transform 1.35s cubic-bezier(0.22, 0.61, 0.36, 1), opacity 0.8s ease;
+      transform-style: preserve-3d;
+      opacity: 0.96;
+      cursor: pointer;
+    }
+
+    .card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .card .meta {
+      position: absolute;
+      inset: auto 0 0 0;
+      padding: 8px 10px;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.08));
+      font-size: 12px;
+      line-height: 1.3;
+    }
+
+    .card:hover {
+      opacity: 1;
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.5);
+    }
+
+    .tip {
+      position: fixed;
+      right: 16px;
+      bottom: 14px;
+      z-index: 30;
+      font-size: 12px;
+      opacity: 0.72;
+      background: rgba(10, 11, 25, 0.45);
+      padding: 7px 10px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    @media (max-width: 780px) {
+      .hud-head {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
 </head>
 <body>
-  <img src="./lover/1.png" alt="">
-  <img src="./lover/2.png" alt="">
-  <img src="./lover/3.png" alt="">
-  <img src="./lover/4.jpeg" alt="">
-  <img src="./lover/5.jpeg" alt="">
-  <img src="./lover/6.jpeg" alt="">
+  <aside class="hud">
+    <div class="hud-head">
+      <h1 class="title">3D 恋爱元素相册</h1>
+      <p class="sub">自动切换布局，拖拽可旋转视角</p>
+    </div>
+    <div class="controls" id="controls">
+      <button data-layout="table" class="active">Table</button>
+      <button data-layout="sphere">Sphere</button>
+      <button data-layout="helix">Helix</button>
+      <button data-layout="grid">Grid</button>
+      <button id="pauseBtn">暂停自动</button>
+    </div>
+  </aside>
+
+  <div class="stage-wrap" id="stageWrap">
+    <div class="stage" id="stage"></div>
+  </div>
+  <p class="tip" id="tip">当前布局：Table</p>
+
+  <script>
+    const imageNames = [
+      "1.png", "1x2.png", "1x3.png", "1x4.png", "1x4.1.png", "1x5.png",
+      "2.png", "2x2.png", "2x3.png", "2x4.png", "2x4.1.png", "2x5.png",
+      "3.png", "3x2.png", "3x3.png", "3x4.png", "3x4.1.png", "3x5.png",
+      "4.jpeg", "5.jpeg", "6.jpeg", "原1.png", "原2.png", "原3.png"
+    ];
+
+    const images = imageNames.map((name, index) => ({
+      src: "./lover/" + name,
+      label: "No." + (index + 1),
+      title: name
+    }));
+
+    const stage = document.getElementById("stage");
+    const stageWrap = document.getElementById("stageWrap");
+    const controls = document.getElementById("controls");
+    const tip = document.getElementById("tip");
+    const pauseBtn = document.getElementById("pauseBtn");
+
+    const cards = [];
+    const layouts = {};
+    const AUTO_LAYOUT_MS = 7000;
+    let currentLayout = "table";
+    let autoPlay = true;
+    let switchTimer = null;
+
+    let viewRotX = -12;
+    let viewRotY = 15;
+    let autoYaw = 0;
+    let dragging = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let startRotX = 0;
+    let startRotY = 0;
+
+    function createCards() {
+      images.forEach((item, index) => {
+        const card = document.createElement("article");
+        card.className = "card";
+        card.innerHTML =
+          '<img src="' + item.src + '" alt="' + item.title + '">' +
+          '<div class="meta">' + item.label + " · " + item.title + "</div>";
+        card.title = item.title;
+        card.addEventListener("click", function () {
+          window.open(item.src, "_blank");
+        });
+        stage.appendChild(card);
+        cards.push({ el: card, index: index });
+      });
+    }
+
+    function buildLayouts() {
+      const total = cards.length;
+
+      layouts.table = cards.map((_, i) => {
+        const cols = 6;
+        const x = (i % cols) * 195 - ((cols - 1) * 195) / 2;
+        const y = Math.floor(i / cols) * 245 - (Math.ceil(total / cols) - 1) * 120;
+        return { x: x, y: y, z: 0, rx: 0, ry: 0 };
+      });
+
+      layouts.sphere = cards.map((_, i) => {
+        const phi = Math.acos(-1 + (2 * i) / total);
+        const theta = Math.sqrt(total * Math.PI) * phi;
+        const radius = 650;
+        const x = radius * Math.cos(theta) * Math.sin(phi);
+        const y = radius * Math.cos(phi);
+        const z = radius * Math.sin(theta) * Math.sin(phi);
+        const ry = Math.atan2(x, z) * (180 / Math.PI);
+        return { x: x, y: y, z: z, rx: 0, ry: ry };
+      });
+
+      layouts.helix = cards.map((_, i) => {
+        const angle = i * 0.45;
+        const radius = 560;
+        const x = Math.cos(angle) * radius;
+        const z = Math.sin(angle) * radius;
+        const y = (i - total / 2) * 72;
+        const ry = -angle * (180 / Math.PI) + 90;
+        return { x: x, y: y, z: z, rx: 0, ry: ry };
+      });
+
+      layouts.grid = cards.map((_, i) => {
+        const gx = i % 4;
+        const gy = Math.floor(i / 4) % 3;
+        const gz = Math.floor(i / 12);
+        const x = (gx - 1.5) * 240;
+        const y = (gy - 1) * 290;
+        const z = (gz - 1) * 520;
+        return { x: x, y: y, z: z, rx: 0, ry: 0 };
+      });
+    }
+
+    function applyLayout(name) {
+      const targets = layouts[name] || layouts.table;
+      currentLayout = name;
+      cards.forEach((card, i) => {
+        const t = targets[i];
+        card.el.style.transform =
+          "translate3d(" + t.x + "px," + t.y + "px," + t.z + "px) rotateX(" + t.rx + "deg) rotateY(" + t.ry + "deg)";
+      });
+      tip.textContent = "当前布局：" + name.charAt(0).toUpperCase() + name.slice(1);
+      updateActiveButton();
+    }
+
+    function updateActiveButton() {
+      const buttons = controls.querySelectorAll("button[data-layout]");
+      buttons.forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-layout") === currentLayout);
+      });
+    }
+
+    function tick() {
+      if (!dragging && autoPlay) autoYaw += 0.12;
+      stage.style.transform = "rotateX(" + viewRotX + "deg) rotateY(" + (viewRotY + autoYaw) + "deg)";
+      window.requestAnimationFrame(tick);
+    }
+
+    function nextLayout() {
+      const order = ["table", "sphere", "helix", "grid"];
+      const idx = order.indexOf(currentLayout);
+      const nextName = order[(idx + 1) % order.length];
+      applyLayout(nextName);
+    }
+
+    function startAutoSwitch() {
+      stopAutoSwitch();
+      if (!autoPlay) return;
+      switchTimer = window.setInterval(nextLayout, AUTO_LAYOUT_MS);
+    }
+
+    function stopAutoSwitch() {
+      if (switchTimer) {
+        window.clearInterval(switchTimer);
+        switchTimer = null;
+      }
+    }
+
+    controls.addEventListener("click", function (event) {
+      const btn = event.target.closest("button[data-layout]");
+      if (!btn) return;
+      applyLayout(btn.getAttribute("data-layout"));
+      startAutoSwitch();
+    });
+
+    pauseBtn.addEventListener("click", function () {
+      autoPlay = !autoPlay;
+      pauseBtn.textContent = autoPlay ? "暂停自动" : "恢复自动";
+      if (autoPlay) {
+        startAutoSwitch();
+      } else {
+        stopAutoSwitch();
+      }
+    });
+
+    stageWrap.addEventListener("pointerdown", function (event) {
+      dragging = true;
+      dragStartX = event.clientX;
+      dragStartY = event.clientY;
+      startRotX = viewRotX;
+      startRotY = viewRotY;
+      stageWrap.setPointerCapture(event.pointerId);
+    });
+
+    stageWrap.addEventListener("pointermove", function (event) {
+      if (!dragging) return;
+      const dx = event.clientX - dragStartX;
+      const dy = event.clientY - dragStartY;
+      viewRotY = startRotY + dx * 0.18;
+      viewRotX = Math.max(-80, Math.min(80, startRotX - dy * 0.15));
+    });
+
+    stageWrap.addEventListener("pointerup", function (event) {
+      dragging = false;
+      stageWrap.releasePointerCapture(event.pointerId);
+    });
+
+    stageWrap.addEventListener("mouseenter", function () {
+      autoPlay = false;
+      pauseBtn.textContent = "恢复自动";
+      stopAutoSwitch();
+    });
+
+    stageWrap.addEventListener("mouseleave", function () {
+      autoPlay = true;
+      pauseBtn.textContent = "暂停自动";
+      startAutoSwitch();
+    });
+
+    createCards();
+    buildLayouts();
+    applyLayout("table");
+    tick();
+    startAutoSwitch();
+  </script>
 </body>
-<style>
-  img {
-    width: 100px;
-  }
-</style>
 </html>
