@@ -40,6 +40,17 @@
     "#10b981",
     "#e11d48",
     "#84cc16",
+    // extra presets
+    "#f97316",
+    "#0ea5e9",
+    "#14b8a6",
+    "#8b5cf6",
+    "#ec4899",
+    "#f43f5e",
+    "#16a34a",
+    "#22d3ee",
+    "#eab308",
+    "#60a5fa",
   ];
 
   /** @param {any} v */
@@ -358,11 +369,18 @@
   }
 
   function addSample() {
+    // 郑州出发 1-2 日游目的地（默认权重 1）
     const sample = [
-      { name: "一等奖", weight: 1 },
-      { name: "二等奖", weight: 2 },
-      { name: "三等奖", weight: 3 },
-      { name: "谢谢参与", weight: 10 },
+      { name: "登封少林寺", weight: 1 },
+      { name: "嵩山风景区", weight: 1 },
+      { name: "洛阳龙门石窟", weight: 1 },
+      { name: "洛阳老城与博物馆", weight: 1 },
+      { name: "开封清明上河园", weight: 1 },
+      { name: "开封龙亭与鼓楼夜市", weight: 1 },
+      { name: "云台山(焦作修武)", weight: 1 },
+      { name: "万仙山·郭亮村(新乡辉县)", weight: 1 },
+      { name: "红旗渠与太行大峡谷(林州)", weight: 1 },
+      { name: "白云山(洛阳栾川)", weight: 1 },
     ];
     optionsInput.value = optionsToText(sample);
   }

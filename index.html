@@ -1,277 +1,103 @@
-<!DOCTYPE html>
-<html xml:lang="en">
-<head>
-    <meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
-    <style>
-        *{
-            box-sizing: border-box;
-        }
-        body{
-            margin:0;
-            padding:0;
-            overflow: hidden;
-            /* background-image: url('./sucai/yanhua/bg.jpg');
-            background-position: center;
-            background-size: 100%, 100%;
-            background-repeat: no-repeat; */
-        } 
-        .city{width:100%;position:fixed;bottom:0px;z-index: 100;} 
-        .city img{width: 100%;}
-        audio{
-            opacity: 0;
-        }
-        .login-model {
-            position: fixed;
-            top: 0;
-            right: 0;
-            bottom: 0;
-            left: 0;
-            /* background-color: #ccc; */
-            z-index: 999;
-        }
-        .model-content {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -80%) rotate(0deg);
-            /* margin: 200px auto 0; */
-            color: #328c8f;
-            width: 33%;
-            border: 2px solid rgb(25 80 82);
-            border-radius: 12px;
-            padding: 30px;
-            /* filter: 1; */
-            background-color: rgba(30, 87, 89, .27);
-            transition: all 2s ease;
-        }
-        .model-content.error {
-            /* top: 20%; */
-        }
-        .model-content.success {
-            /* top: 80%; */
-        }
-        .model-content.hide-model {
-            /* display: none; */
-            /* filter: 0; */
-            transform: translate(-0, 0) rotate(360deg);
-            left: -800px;
-            visibility: hidden;
-        }
-        .tit {
-            text-align: center;
-            font-size: 24px;
-            font-weight: 600;
-            margin-bottom: 20px;
-        }
-        .model-btn {
-            position: relative;
-            margin: 0 auto;
-            width: 150px;
-            /* text-align: center; */
-            padding-left: 50px;
-            font-size: 22px;
-            height: 40px;
-            line-height: 36px;
-            border: 2px solid #195052;
-            border-radius: 40px;
-            background: rgb(25 80 82);
-            cursor: pointer;
-            text-transform: uppercase;
-            /* 5f55af */
-            background: linear-gradient(to right, #195052 50%, transparent 50%);
-            background-size: 200% 100%;
-            background-position: right bottom;
-            transition: all 2s ease;
-        }
-        .model-btn:hover {
-            background-position: left bottom;
-        }
-        .btn-img {
-            width: 40px;
-            height: 40px;
-            font-size: 0;
-            position: absolute;
-            top: -2px;
-            left: -2px;
-            background: #195052;
-            border-radius: 50%;
-        }
-        .btn-img img {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-        }
-        .model-input input {
-            background: transparent;
-            border: 0;
-            border-bottom: 2px solid rgb(25 80 82);
-            text-decoration: none;
-            outline: none;
-            color: #328c8f;
-            width: 100%;
-            font-size: 22px;
-            padding: 6px;
-            margin-bottom: 30px;
-            text-align: center;
-        }
-        .model-input input:focus {
-            outline: none;
-            background: transparent;
-        }
-    </style>
-    <title>
-        等你来
-    </title>
-    <!-- <link href="./sucai/yanhua/modal.css" rel="stylesheet"/> -->
-    <!-- <link href="./sucai/yanhua/hover.css" rel="stylesheet"/> -->
-</head>
-<body>
-<!-- <div class="loveimgleft">
-    <div class="imgbg">
-        <img class="hover" src="./sucai/yanhua/lover.png" alt="">
-    </div>
-</div> -->
-
-<!--烟花部分-->
-<canvas id='cas' style="background-color:rgba(0,5,24,1)">
-    浏览器不支持canvas
-</canvas>
-<div class="city">
-    <img src="./sucai/yanhua/city.png" alt="" />
-</div>
-
-<img src="./sucai/yanhua/moon.png" alt="" id="moon" style="visibility: hidden;" />
-<div style="display:none">
-    <!-- <div class="shape">
-        <img src="https://wany5.github.io/sucai/love/lover/1x4.png" alt="">
-    </div> -->
-    <div class="shape">
-        <img src="https://wany5.github.io/sucai/love/lover/2x4.png" alt="">
-    </div>
-    <div class="shape">
-        <img src="https://wany5.github.io/sucai/love/lover/3x4.png" alt="">
-    </div>
-    <!-- <div class="shape">
-        <img width="100" src="./sucai/love/lover/1.png" alt="">
-    </div>
-    <div class="shape">
-        <img width="100" src="./sucai/love/lover/2.png" alt="">
-    </div>
-    <div class="shape">
-        <img width="100" src="./sucai/love/lover/3.png" alt="">
-    </div> -->
-    <!-- <div class="shape">
-        1
-    </div>
-    <div class="shape">
-        2
-    </div>
-    <div class="shape">
-        3
-    </div> -->
-    <!-- <div class="shape">
-        <img width="130" height="200" src="https://wany5.github.io/sucai/yanhua/lover.png" alt="">
-    </div> -->
-</div>
-<!-- 询问弹框 -->
-<div class="login-model">
-    <div class="model-content login">
-        <div class="tit">你是谁？</div>
-        <div class="model-input">
-            <input id="name" autocomplete="off" type="text" placeholder="请输入你的名字，我在等你哟">
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>转盘抽奖（可编辑）</title>
+    <link rel="stylesheet" href="./wheel/assets/style.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="header">
+        <div>
+          <div class="kicker">可编辑选项 · 权重 · 导入导出</div>
+          <h1 class="title">转盘抽奖</h1>
         </div>
-        <div class="model-btn" id="login-btn">
-            <div class="btn-img"><img src="./icon/right.png" alt=""></div>
-            <span>我来喽</span>
+        <div class="header-actions">
+          <a class="btn btn-ghost" href="./wheel/index.html">返回首页</a>
+          <a class="btn btn-ghost" href="./wheel/random.html">去随机抽奖</a>
         </div>
-    </div>
-    <div class="model-content error hide-model">
-        <div class="tit">你是不是写错名字喽＞﹏＜</div>
-        <div class="model-input">
-            
-        </div>
-        <div class="model-btn" id="reset-btn">
-            <div class="btn-img"><img src="./icon/right.png" alt=""></div>
-            <span>填错啦</span>
-        </div>
-    </div>
-    <div class="model-content success hide-model">
-        <div class="tit">终于来了，等你很久了（＾－＾）</div>
-        <!-- <div class="model-input">
-            <input id="name" type="text" placeholder="请输入姓名，看看是不是我等的人">
-        </div> -->
-    </div>
-    <div class="model-content see hide-model">
-        <div class="tit">带你看会儿烟花(*^_^*)</div>
-        <!-- <div class="model-input">
-            <input id="name" type="text" placeholder="请输入姓名，看看是不是我等的人">
-        </div> -->
-    </div>
-    <div class="model-content skip hide-model">
-        <div class="tit">走，后边还有更好的(*^▽^*)</div>
-        <div class="model-input">
-        </div>
-        <div class="model-btn" id="skip-btn">
-            <div class="btn-img"><img src="./icon/right.png" alt=""></div>
-            <span>走走走</span>
-        </div>
-    </div>
-</div>
-<!--音乐部分-->
-<!-- <audio autoplay loop id="music">
-    <source src="music.mp3" />
-</audio> -->
-<!-- <iframe  id="iframMusic" allow="autoplay" style="display:none" src="blank.mp3"></iframe> -->
-<script src="./sucai/yanhua/jquery.min.js"></script>
-<script src="./sucai/yanhua/fire.js"></script>
-<!-- <script src="talk.js"></script> -->
-</body>
-<script>
-    // setTimeout(function() {
-    //     $('.imgbg img').removeClass('hover')
-    // }, 2000)
-    // $('.page_one').addClass('hide');
-    // initAnimate();
-    // setTimeout(function() {
-    //     window.location = location.origin + '/sucai/love/index.html'
-    // }, 30000)
-    $(function() {
-        $('#login-btn').click(function(){
-            var inputVal = $('#name').val()
-            if (encodeURIComponent(inputVal) === '%E6%9D%A8%E7%8E%89%E4%BB%99') {
-                $('.login').addClass('hide-model')
-                $('.success').removeClass('hide-model')
-                setTimeout(function() {
-                    $('.success').addClass('hide-model')
-                    $('.see').removeClass('hide-model')
-                }, 3000)
-                setTimeout(function() {
-                    $('.see').addClass('hide-model')
-                    seeYanHua()
-                }, 6000)
-            } else {
-                $('.login').addClass('hide-model')
-                $('.error').removeClass('hide-model')
-            }
-        })
-        $('#reset-btn').click(function(){
-            $('.login').removeClass('hide-model')
-            $('.error').addClass('hide-model')
-        })
+      </header>
 
-        $('#skip-btn').click(function(){
-            $('.skip').addClass('hide-model')
-            window.location = location.origin + '/sucai/love/index.html'
-        })
+      <main class="wheel-layout">
+        <section class="panel wheel-panel">
+          <div class="wheel-wrap">
+            <canvas id="wheel" width="620" height="620" aria-label="抽奖转盘"></canvas>
+            <div class="pointer" aria-hidden="true"></div>
+          </div>
 
+          <div class="row wheel-actions">
+            <button id="spinBtn" class="btn btn-primary">开始旋转</button>
+            <button id="stopBtn" class="btn btn-ghost" disabled>停止</button>
+            <label class="check">
+              <input id="useWeight" type="checkbox" checked />
+              <span>按权重抽取</span>
+            </label>
+          </div>
 
-        function seeYanHua() {
-            initAnimate();
-            setTimeout(function() {
-                $('.skip').removeClass('hide-model')
-            }, 30000)
-        }
-    })
-</script>
+          <div class="result-line">
+            <div class="label">本次结果</div>
+            <div id="winner" class="winner">等待旋转…</div>
+          </div>
 
+          <div class="row">
+            <button id="copyWinnerBtn" class="btn btn-ghost">复制结果</button>
+            <button id="resetAnimBtn" class="btn btn-ghost">重置转盘角度</button>
+          </div>
+        </section>
+
+        <section class="panel editor-panel">
+          <h2 class="panel-title">转盘选项（可编辑）</h2>
+          <p class="muted">
+            每行一个：<code>名称,权重</code>（权重可省略，默认 1）。例如：<code>一等奖,1</code>
+          </p>
+
+          <textarea id="optionsInput" class="textarea" rows="12"></textarea>
+
+          <div class="row">
+            <button id="applyBtn" class="btn btn-primary">应用到转盘</button>
+            <button id="addSampleBtn" class="btn btn-ghost">填充示例</button>
+            <button id="clearOptionsBtn" class="btn btn-danger">清空</button>
+          </div>
+
+          <div class="row">
+            <button id="saveOptionsBtn" class="btn btn-ghost">保存到本地</button>
+            <button id="loadOptionsBtn" class="btn btn-ghost">从本地加载</button>
+            <button id="exportBtn" class="btn btn-ghost">导出 JSON</button>
+            <label class="btn btn-ghost file-btn">
+              导入 JSON
+              <input id="importFile" type="file" accept="application/json" />
+            </label>
+          </div>
+
+          <div class="row">
+            <div class="field">
+              <label class="label" for="spinTime">旋转时长（秒）</label>
+              <input id="spinTime" class="input" type="number" min="1" max="30" value="6" />
+            </div>
+            <div class="field">
+              <label class="label" for="minTurns">最少圈数</label>
+              <input id="minTurns" class="input" type="number" min="1" max="30" value="6" />
+            </div>
+            <div class="field">
+              <label class="label" for="maxTurns">最多圈数</label>
+              <input id="maxTurns" class="input" type="number" min="1" max="60" value="10" />
+            </div>
+          </div>
+
+          <h3 class="panel-subtitle">当前切片预览</h3>
+          <div id="preview" class="preview"></div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <div class="muted">
+          说明：抽取是基于你“应用到转盘”的选项列表；“按权重抽取”开启时，权重越大越容易被抽中。
+        </div>
+      </footer>
+    </div>
+
+    <script src="./wheel/assets/wheel.js"></script>
+  </body>
 </html>
+
