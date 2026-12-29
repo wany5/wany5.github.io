@@ -2,4 +2,4 @@ appId: wbapp_7aIg1ZLgtSxYtk3RX2ybCe
 name: 点菜啦
 localDir: D:\wany5.github.io
 appType: web
-entryHtml: menu.html
+entryHtml: index.html
