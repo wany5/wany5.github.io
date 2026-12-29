@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>点菜啦 · 共享菜单</title>
+    <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+    <style>
+      :root {
+        --bg: #0b1020;
+        --panel: rgba(255, 255, 255, 0.06);
+        --panel2: rgba(255, 255, 255, 0.09);
+        --text: rgba(255, 255, 255, 0.92);
+        --muted: rgba(255, 255, 255, 0.7);
+        --faint: rgba(255, 255, 255, 0.45);
+        --border: rgba(255, 255, 255, 0.12);
+        --shadow: 0 18px 60px rgba(0, 0, 0, 0.55);
+        --primary: #7c3aed;
+        --primary2: #22c55e;
+        --danger: #ef4444;
+        --radius: 16px;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        color: var(--text);
+        font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial,
+          "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+        background: radial-gradient(1200px 800px at 20% 10%, rgba(124, 58, 237, 0.35), transparent 60%),
+          radial-gradient(1000px 700px at 80% 20%, rgba(34, 197, 94, 0.25), transparent 55%),
+          radial-gradient(1000px 700px at 55% 90%, rgba(59, 130, 246, 0.2), transparent 55%),
+          var(--bg);
+        background-attachment: fixed;
+      }
+      .app { max-width: 1120px; margin: 0 auto; padding: 26px 18px 48px; }
+      .header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 8px 4px 18px; }
+      .kicker { color: var(--muted); font-size: 13px; letter-spacing: 0.2px; }
+      h1 { margin: 6px 0 0; font-size: 30px; font-weight: 820; letter-spacing: 0.5px; }
+      .header-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+      .btn {
+        appearance: none; border: 1px solid var(--border); background: var(--panel2); color: var(--text);
+        padding: 9px 15px; border-radius: 10px; font-size: 14px; cursor: pointer; transition: 0.15s;
+        font-family: inherit; white-space: nowrap;
+      }
+      .btn:hover { background: rgba(255, 255, 255, 0.16); }
+      .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+      .btn-primary { background: var(--primary); border-color: transparent; font-weight: 650; }
+      .btn-primary:hover { background: #8b4cf5; }
+      .btn-green { background: var(--primary2); border-color: transparent; color: #06210f; font-weight: 650; }
+      .btn-green:hover { background: #34d76c; }
+      .btn-danger { color: #ffb4b4; }
+      .btn-sm { padding: 5px 11px; font-size: 13px; border-radius: 8px; }
+      .notice {
+        border: 1px solid rgba(124, 58, 237, 0.45); background: rgba(124, 58, 237, 0.14);
+        border-radius: 12px; padding: 11px 15px; font-size: 13px; line-height: 1.7; color: var(--muted);
+        margin-bottom: 16px;
+      }
+      .notice b { color: var(--text); }
+      .status { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--faint); margin: 0 4px 14px; }
+      .layout { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(280px, 1fr); gap: 14px; align-items: start; }
+      .panel { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px; }
+      .panel-title { margin: 0 0 14px; font-size: 17px; font-weight: 720; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+      .muted { color: var(--muted); font-size: 13px; }
+      .faint { color: var(--faint); font-size: 12px; }
+      .group-title { font-size: 12px; color: var(--faint); letter-spacing: 1px; margin: 18px 0 8px; }
+      .group-title:first-of-type { margin-top: 0; }
+      .dish {
+        display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px;
+        border: 1px solid var(--border); background: rgba(255, 255, 255, 0.035); margin-bottom: 7px;
+      }
+      .dish.selected { border-color: rgba(34, 197, 94, 0.55); background: rgba(34, 197, 94, 0.09); }
+      .dish-info { flex: 1; min-width: 0; }
+      .dish-name { font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .dish-price { font-size: 12px; color: var(--muted); margin-top: 2px; }
+      .dish-price em { font-style: normal; color: #ffd08a; font-weight: 650; }
+      .stepper { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+      .step-btn {
+        width: 28px; height: 28px; line-height: 1; border-radius: 8px; border: 1px solid var(--border);
+        background: var(--panel2); color: var(--text); font-size: 17px; cursor: pointer; padding: 0;
+      }
+      .step-btn:hover { background: rgba(255, 255, 255, 0.18); }
+      .step-btn.plus { background: var(--primary); border-color: transparent; }
+      .qty { min-width: 20px; text-align: center; font-size: 14px; font-variant-numeric: tabular-nums; }
+      .order-list { min-height: 90px; max-height: 60vh; overflow-y: auto; }
+      .order-row { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px dashed var(--border); font-size: 14px; }
+      .order-row span:last-child { color: #ffd08a; font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .empty { color: var(--faint); font-size: 13px; text-align: center; padding: 30px 0; }
+      .total { display: flex; justify-content: space-between; align-items: baseline; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); }
+      .total strong { font-size: 24px; color: #ffd08a; font-variant-numeric: tabular-nums; }
+      .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+      .edit-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+      .edit-table th { text-align: left; color: var(--faint); font-size: 12px; font-weight: 500; padding: 0 6px 8px; }
+      .edit-table td { padding: 4px 6px; border-bottom: 1px solid var(--border); }
+      .inp {
+        width: 100%; background: rgba(0, 0, 0, 0.25); border: 1px solid var(--border); color: var(--text);
+        border-radius: 8px; padding: 7px 10px; font-size: 14px; font-family: inherit; outline: none;
+      }
+      .inp:focus { border-color: var(--primary); }
+      .inp.num { max-width: 92px; text-align: right; }
+      .inp.cat { max-width: 110px; }
+      .edit-add { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+      .edit-add .inp:first-child { flex: 2; min-width: 130px; }
+      .edit-add .inp.cat { flex: 1; min-width: 90px; }
+      #toast {
+        position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 20px); opacity: 0;
+        background: rgba(20, 24, 40, 0.96); border: 1px solid var(--border); color: var(--text);
+        padding: 11px 20px; border-radius: 12px; font-size: 14px; box-shadow: var(--shadow);
+        pointer-events: none; transition: 0.25s; z-index: 99; max-width: 88vw; text-align: center;
+      }
+      #toast.show { opacity: 1; transform: translate(-50%, 0); }
+      #toast.err { border-color: rgba(239, 68, 68, 0.7); color: #ffc9c9; }
+      @media (max-width: 860px) {
+        .layout { grid-template-columns: 1fr; }
+        .header-actions { width: 100%; }
+        h1 { font-size: 25px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <header class="header">
+        <div>
+          <div class="kicker">云端共享菜单 · 本机记忆 · 分享链接</div>
+          <h1>点菜啦</h1>
+        </div>
+        <div class="header-actions">
+          <button id="editBtn" class="btn">编辑菜单</button>
+          <button id="refreshBtn" class="btn">刷新云端</button>
+          <button id="shareBtn" class="btn btn-primary">生成分享链接</button>
+          <button id="clearOrderBtn" class="btn">清空已点</button>
+        </div>
+      </header>
+
+      <div class="notice">
+        <b>数据说明：</b>菜单保存在云端共享库，编辑保存后<b>其他人打开同一页面即可看到最新菜单</b>；
+        已点清单只记在自己浏览器里。断网或本地预览时自动使用本机记忆，也可用「生成分享链接」把当前菜单发给对方。
+        菜品默认未定价，需要价格可在「编辑菜单」里填写。
+      </div>
+
+      <div class="status">
+        <span id="srcText">菜单来源：加载中…</span>
+        <span id="countText">菜品 0 道</span>
+        <span id="timeText">—</span>
+      </div>
+
+      <div class="layout">
+        <section class="panel" id="menuPanel">
+          <h2 class="panel-title">
+            <span id="menuTitle">菜单</span>
+            <span class="faint" id="editHint">点右下角加减即可点菜</span>
+          </h2>
+          <div id="menuView"></div>
+          <div id="editView" hidden>
+            <table class="edit-table">
+              <thead>
+                <tr><th>菜名</th><th>分类</th><th>价格 ¥</th><th></th></tr>
+              </thead>
+              <tbody id="editRows"></tbody>
+            </table>
+            <div class="edit-add">
+              <input id="newName" class="inp" placeholder="新菜名" maxlength="30" />
+              <input id="newCat" class="inp cat" placeholder="分类" maxlength="12" />
+              <input id="newPrice" class="inp num" type="number" min="0" step="0.01" placeholder="价格" />
+              <button id="addDishBtn" class="btn btn-green">添加</button>
+            </div>
+            <div class="row">
+              <button id="saveBtn" class="btn btn-primary">保存菜单</button>
+              <button id="cancelBtn" class="btn">取消</button>
+              <button id="resetBtn" class="btn btn-danger">恢复初始 51 道菜</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2 class="panel-title"><span>已点清单</span><span class="faint" id="qtyText">0 份</span></h2>
+          <div class="order-list" id="orderList"></div>
+          <div class="total"><span class="muted">合计</span><strong id="totalText">未定价</strong></div>
+          <div class="row">
+            <button id="copyOrderBtn" class="btn">复制清单</button>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
+    <script>
+      (function () {
+        'use strict';
+
+        var MENU_KEY = 'wany_menu_v1';
+        var ORDER_KEY = 'wany_order_v1';
+        var CLOUD_CONFIG = {
+          endpoint: 'https://order-menu-74720.app.workbuddy.host',
+          publishableKey: 'wbpk_7aIg1ZLgtSxYtk3RX2ybCe_GABU7LK9eZL4OGKnDoAVSeOaiYZ05a0i'
+        };
+
+        // 初始菜单：[菜名, 价格(0=未定价), 分类]，与云端 dishes 列同构
+        var INITIAL = [
+          ['小炒黄牛肉',0,'炒菜'],['爆炒牛肚',0,'炒菜'],['毛血旺',0,'炒菜'],['酸菜鱼',0,'炒菜'],
+          ['红烧鲈鱼',0,'炒菜'],['清蒸鲈鱼',0,'炒菜'],['麻辣烤鱼',0,'炒菜'],['水煮鱼',0,'炒菜'],
+          ['炒鸡',0,'炒菜'],['黄焖鸡',0,'炒菜'],['红烧排骨',0,'炒菜'],['麻婆豆腐',0,'炒菜'],
+          ['葱烧豆腐',0,'炒菜'],['白菜炖粉条',0,'炒菜'],['清炒时蔬',0,'炒菜'],['手撕包菜',0,'炒菜'],
+          ['酸辣土豆丝',0,'炒菜'],['酸辣豆芽',0,'炒菜'],['花甲粉丝',0,'炒菜'],['番茄炒蛋',0,'炒菜'],
+          ['西葫芦炒蛋',0,'炒菜'],['炒花甲',0,'炒菜'],['洋葱炒蛋',0,'炒菜'],['青椒鸡蛋',0,'炒菜'],
+          ['拍黄瓜',0,'凉菜'],['洋葱木耳',0,'凉菜'],['小葱拌豆腐',0,'凉菜'],['手撕鸡',0,'凉菜'],
+          ['凉拌莴笋',0,'凉菜'],['凉拌粉丝',0,'凉菜'],['凉拌绿豆芽',0,'凉菜'],
+          ['酸辣汤',0,'汤'],['鲫鱼豆腐汤',0,'汤'],
+          ['螺蛳粉',0,'主食'],['米线',0,'主食'],['蛋炒饭',0,'主食'],['米饭',0,'主食'],
+          ['面条',0,'主食'],['馒头',0,'主食'],['番茄鸡蛋汤炝锅面',0,'主食'],['番茄鸡蛋捞面',0,'主食'],
+          ['青椒鸡蛋捞面',0,'主食'],['炒面',0,'主食'],['炒方便面',0,'主食'],['炒河粉',0,'主食'],
+          ['可乐',0,'饮品'],['雪碧',0,'饮品'],['啤酒',0,'饮品'],['茉莉清茶',0,'饮品'],
+          ['鸡尾酒',0,'饮品'],['芒果汁',0,'饮品']
+        ];
+
+        var cloud = null;
+        if (window.WorkBuddyCloud && WorkBuddyCloud.createWorkBuddyCloud) {
+          try { cloud = WorkBuddyCloud.createWorkBuddyCloud(CLOUD_CONFIG); }
+          catch (e) { cloud = null; }
+        }
+
+        var state = { dishes: [], order: {}, editing: false, source: '加载中…', cloudErr: '' };
+        var $ = function (id) { return document.getElementById(id); };
+        var toastTimer = null;
+
+        /** 唯一的操作提示出口：所有成功 / 失败提示都走这里 */
+        function notify(msg, isErr) {
+          var el = $('toast');
+          el.textContent = msg;
+          el.className = isErr ? 'show err' : 'show';
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(function () { el.className = ''; }, 2800);
+        }
+
+        function readLocal(key) {
+          try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; }
+        }
+        function writeLocal(key, value) {
+          try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+          catch (e) { return false; }
+        }
+        /** 用「分类|菜名」作稳定 id：价格修改或云端同步后已点清单仍能对应 */
+        function dishId(d) { return d.cat + '|' + d.name; }
+        function normalize(list) {
+          if (!Array.isArray(list)) return null;
+          var out = [];
+          for (var i = 0; i < list.length; i++) {
+            var d = list[i];
+            if (!d || typeof d.name !== 'string' || !d.name.trim()) continue;
+            var item = {
+              name: d.name.trim().slice(0, 30),
+              cat: String(d.cat || '其他').trim().slice(0, 12) || '其他',
+              price: Math.max(0, Number(d.price) || 0)
+            };
+            item.id = dishId(item);
+            out.push(item);
+          }
+          return out.length ? out : null;
+        }
+        function initialDishes() {
+          return normalize(INITIAL.map(function (x) { return { name: x[0], price: x[1], cat: x[2] }; }));
+        }
+        function stamp() {
+          var t = readLocal(MENU_KEY + '_at');
+          return t ? new Date(t).toLocaleString('zh-CN', { hour12: false }) : '—';
+        }
+        function saveMenu(dishes, source) {
+          state.dishes = dishes;
+          state.source = source || '本机记忆';
+          state.cloudErr = '';
+          var ok = writeLocal(MENU_KEY, dishes);
+          if (ok) writeLocal(MENU_KEY + '_at', Date.now());
+          return ok;
+        }
+        function pruneOrder() {
+          var ids = {};
+          state.dishes.forEach(function (d) { ids[d.id] = 1; });
+          Object.keys(state.order).forEach(function (k) { if (!ids[k]) delete state.order[k]; });
+          writeLocal(ORDER_KEY, state.order);
+        }
+
+        /* ---------- C：云端共享菜单（追加版本行，读取最新版本） ---------- */
+        function slim(dishes) {
+          return dishes.map(function (d) { return [d.name, d.price, d.cat]; });
+        }
+        async function fetchCloudMenu() {
+          if (!cloud) throw new Error('云服务脚本未加载');
+          var r = await cloud.database.from('menu_state')
+            .select('dishes, updated_at').order('id', { ascending: false }).limit(1);
+          if (r.error) throw new Error(r.error.message || '云端读取被拒绝');
+          if (!Array.isArray(r.data) || !r.data.length) return null;
+          var raw = r.data[0].dishes;
+          if (!Array.isArray(raw)) return null;
+          return normalize(raw.map(function (x) {
+            return { name: x[0], price: x[1], cat: x[2] };
+          }));
+        }
+        async function pushCloudMenu(dishes) {
+          if (!cloud) throw new Error('云服务脚本未加载');
+          var r = await cloud.database.from('menu_state').insert({ dishes: slim(dishes) });
+          if (r.error) throw new Error(r.error.message || '云端写入被拒绝');
+          return true;
+        }
+
+        /* ---------- A：分享链接（把菜单编码进 URL hash，纯前端、零依赖） ---------- */
+        function encodeMenu(dishes) {
+          var bytes = new TextEncoder().encode(JSON.stringify({ v: 1, d: slim(dishes) }));
+          var bin = '';
+          for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+          return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        }
+        function decodeMenu(code) {
+          var b64 = code.replace(/-/g, '+').replace(/_/g, '/');
+          while (b64.length % 4) b64 += '=';
+          var bin = atob(b64);
+          var bytes = new Uint8Array(bin.length);
+          for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          var data = JSON.parse(new TextDecoder().decode(bytes));
+          if (!data || data.v !== 1 || !Array.isArray(data.d)) throw new Error('bad payload');
+          return normalize(data.d.map(function (x) {
+            return { name: x[0], price: x[1], cat: x[2] };
+          }));
+        }
+        function copyText(text) {
+          if (navigator.clipboard && window.isSecureContext) {
+            return navigator.clipboard.writeText(text);
+          }
+          return new Promise(function (resolve, reject) {
+            var ta = document.createElement('textarea');
+            ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+            document.body.appendChild(ta); ta.select();
+            var ok = document.execCommand('copy');
+            document.body.removeChild(ta);
+            ok ? resolve() : reject(new Error('copy failed'));
+          });
+        }
+
+        /* ---------- 渲染 ---------- */
+        function esc(s) {
+          return String(s).replace(/[&<>"']/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+          });
+        }
+        function money(n) { return '¥' + Number(n).toFixed(2); }
+
+        function renderMenu() {
+          var groups = {}, order = [];
+          state.dishes.forEach(function (d) {
+            if (!groups[d.cat]) { groups[d.cat] = []; order.push(d.cat); }
+            groups[d.cat].push(d);
+          });
+          if (!state.dishes.length) {
+            $('menuView').innerHTML = '<div class="empty">菜单还是空的，点「编辑菜单」加几道菜吧</div>';
+            return;
+          }
+          var html = '';
+          order.forEach(function (cat) {
+            html += '<div class="group-title">' + esc(cat) + '</div>';
+            groups[cat].forEach(function (d) {
+              var q = state.order[d.id] || 0;
+              html += '<div class="dish' + (q ? ' selected' : '') + '">' +
+                '<div class="dish-info"><div class="dish-name">' + esc(d.name) + '</div>' +
+                '<div class="dish-price">' + (d.price > 0 ? '<em>' + money(d.price) + '</em> / 份' : '未定价') + '</div></div>' +
+                '<div class="stepper">' +
+                  (q ? '<button class="step-btn" data-act="minus" data-id="' + esc(d.id) + '">−</button>' +
+                       '<span class="qty">' + q + '</span>' : '') +
+                  '<button class="step-btn plus" data-act="plus" data-id="' + esc(d.id) + '">+</button>' +
+                '</div></div>';
+            });
+          });
+          $('menuView').innerHTML = html;
+        }
+
+        function renderOrder() {
+          var rows = [], total = 0, count = 0, priced = false;
+          state.dishes.forEach(function (d) {
+            var q = state.order[d.id] || 0;
+            if (!q) return;
+            if (d.price > 0) priced = true;
+            rows.push({ name: d.name, q: q, sum: q * d.price });
+            total += q * d.price; count += q;
+          });
+          $('orderList').innerHTML = rows.length
+            ? rows.map(function (r) {
+                return '<div class="order-row"><span>' + esc(r.name) + ' × ' + r.q + '</span><span>' +
+                  (r.sum > 0 ? money(r.sum) : '') + '</span></div>';
+              }).join('')
+            : '<div class="empty">还没点菜，去左边加几道</div>';
+          $('totalText').textContent = (priced || total > 0) ? money(total) : '未定价';
+          $('qtyText').textContent = count + ' 份';
+        }
+
+        function renderStatus() {
+          $('srcText').textContent = '菜单来源：' + state.source +
+            (state.cloudErr ? '（' + state.cloudErr.slice(0, 60) + '）' : '');
+          $('countText').textContent = '菜品 ' + state.dishes.length + ' 道';
+          $('timeText').textContent = '本机保存：' + stamp();
+        }
+
+        function renderEditRows() {
+          $('editRows').innerHTML = state.dishes.map(function (d, i) {
+            return '<tr>' +
+              '<td><input class="inp" data-i="' + i + '" data-f="name" value="' + esc(d.name) + '" maxlength="30" /></td>' +
+              '<td><input class="inp cat" data-i="' + i + '" data-f="cat" value="' + esc(d.cat) + '" maxlength="12" /></td>' +
+              '<td><input class="inp num" data-i="' + i + '" data-f="price" type="number" min="0" step="0.01" value="' + d.price + '" /></td>' +
+              '<td><button class="btn btn-sm btn-danger" data-del="' + i + '">删</button></td>' +
+              '</tr>';
+          }).join('') || '<tr><td colspan="4" class="faint">暂无菜品</td></tr>';
+        }
+
+        function renderAll() { renderMenu(); renderOrder(); renderStatus(); }
+        function enterEdit(on) {
+          state.editing = on;
+          $('editView').hidden = !on;
+          $('menuView').hidden = on;
+          $('editBtn').textContent = on ? '退出编辑' : '编辑菜单';
+          $('menuTitle').textContent = on ? '编辑菜单' : '菜单';
+          $('editHint').textContent = on ? '改完记得点保存菜单' : '点右下角加减即可点菜';
+          if (on) renderEditRows();
+        }
+
+        /* ---------- 事件 ---------- */
+        $('menuView').addEventListener('click', function (e) {
+          var btn = e.target.closest('[data-act]');
+          if (!btn || state.editing) return;
+          var id = btn.getAttribute('data-id');
+          var q = state.order[id] || 0;
+          q = btn.getAttribute('data-act') === 'plus' ? q + 1 : Math.max(0, q - 1);
+          if (q) state.order[id] = q; else delete state.order[id];
+          writeLocal(ORDER_KEY, state.order);
+          renderAll();
+        });
+
+        $('editBtn').addEventListener('click', function () { enterEdit(!state.editing); });
+
+        $('editRows').addEventListener('input', function (e) {
+          var el = e.target.closest('[data-i]');
+          if (!el) return;
+          var d = state.dishes[Number(el.getAttribute('data-i'))];
+          var f = el.getAttribute('data-f');
+          d[f] = f === 'price' ? Math.max(0, Number(el.value) || 0) : el.value;
+        });
+
+        $('editRows').addEventListener('click', function (e) {
+          var btn = e.target.closest('[data-del]');
+          if (!btn) return;
+          var removed = state.dishes.splice(Number(btn.getAttribute('data-del')), 1)[0];
+          if (removed) delete state.order[removed.id];
+          writeLocal(ORDER_KEY, state.order);
+          renderEditRows(); renderOrder();
+        });
+
+        $('addDishBtn').addEventListener('click', function () {
+          var name = $('newName').value.trim();
+          if (!name) { notify('先填菜名', true); return; }
+          var item = {
+            id: '',
+            name: name,
+            cat: $('newCat').value.trim() || '其他',
+            price: Math.max(0, Number($('newPrice').value) || 0)
+          };
+          item.id = dishId(item);
+          if (state.dishes.some(function (d) { return d.id === item.id; })) {
+            notify('同分类下已有这道菜', true); return;
+          }
+          state.dishes.push(item);
+          $('newName').value = ''; $('newPrice').value = '';
+          renderEditRows(); $('newName').focus();
+        });
+
+        $('saveBtn').addEventListener('click', async function () {
+          var clean = normalize(state.dishes);
+          if (!clean) { notify('菜单至少需要一道有名字的菜', true); return; }
+          if (!saveMenu(clean, '云端共享')) { notify('浏览器不允许本地存储，菜单未能记忆', true); return; }
+          pruneOrder();
+          enterEdit(false);
+          renderAll();
+          try {
+            await pushCloudMenu(clean);
+            state.source = '云端共享';
+            renderStatus();
+            notify('菜单已保存并同步到云端（' + clean.length + ' 道），其他人打开即可看到');
+          } catch (e) {
+            state.source = '本机记忆（云端未同步）';
+            state.cloudErr = e.message;
+            renderStatus();
+            notify('已保存在本机，但云端同步失败：' + e.message, true);
+          }
+        });
+
+        $('cancelBtn').addEventListener('click', function () {
+          var local = normalize(readLocal(MENU_KEY)) || initialDishes();
+          saveMenu(local, state.source || '本机记忆');
+          enterEdit(false);
+          renderAll();
+        });
+
+        $('resetBtn').addEventListener('click', function () {
+          state.dishes = initialDishes();
+          renderEditRows();
+          notify('已填入初始 51 道菜，点「保存菜单」生效');
+        });
+
+        $('clearOrderBtn').addEventListener('click', function () {
+          state.order = {};
+          writeLocal(ORDER_KEY, state.order);
+          renderAll();
+          notify('已点清单已清空');
+        });
+
+        $('refreshBtn').addEventListener('click', async function () {
+          try {
+            var dishes = await fetchCloudMenu();
+            if (!dishes) { notify('云端暂无菜单', true); return; }
+            saveMenu(dishes, '云端共享');
+            pruneOrder();
+            renderAll();
+            notify('已拉取云端最新菜单（' + dishes.length + ' 道）');
+          } catch (e) {
+            state.cloudErr = e.message;
+            renderStatus();
+            notify('拉取云端菜单失败：' + e.message, true);
+          }
+        });
+
+        $('shareBtn').addEventListener('click', async function () {
+          if (!state.dishes.length) { notify('菜单是空的，没什么可分享', true); return; }
+          var url = location.origin + location.pathname + '#m=' + encodeMenu(state.dishes);
+          try {
+            await copyText(url);
+            notify('分享链接已复制，发给对方打开即可看到这份菜单');
+          } catch (e) {
+            notify('复制失败，请手动复制地址栏链接', true);
+          }
+        });
+
+        $('copyOrderBtn').addEventListener('click', function () {
+          var rows = [], total = 0;
+          state.dishes.forEach(function (d) {
+            var q = state.order[d.id] || 0;
+            if (!q) return;
+            rows.push(d.name + ' × ' + q + (d.price > 0 ? '  ' + money(q * d.price) : ''));
+            total += q * d.price;
+          });
+          if (!rows.length) { notify('还没点菜', true); return; }
+          var text = '点菜清单\n' + rows.join('\n') + (total > 0 ? '\n合计：' + money(total) : '');
+          copyText(text).then(function () {
+            notify('清单已复制');
+          }).catch(function () { notify('复制失败', true); });
+        });
+
+        /* ---------- 启动：本机缓存先显示 → 云端同步 → 分享链接优先 ---------- */
+        async function init() {
+          var m = location.hash.match(/^#m=([A-Za-z0-9\-_]+)$/);
+          var hashMenu = null;
+          if (m) { try { hashMenu = decodeMenu(m[1]); } catch (e) { /* 坏链接忽略 */ } }
+
+          var local = normalize(readLocal(MENU_KEY)) || initialDishes();
+          saveMenu(local, '本机记忆');
+          var savedOrder = readLocal(ORDER_KEY);
+          state.order = savedOrder && typeof savedOrder === 'object' && !Array.isArray(savedOrder) ? savedOrder : {};
+          renderAll();
+
+          if (hashMenu) {
+            saveMenu(hashMenu, '分享链接');
+            state.order = {};
+            writeLocal(ORDER_KEY, state.order);
+            history.replaceState(null, '', location.pathname + location.search);
+            renderAll();
+            try {
+              await pushCloudMenu(hashMenu);
+              state.source = '云端共享（来自分享链接）';
+              renderStatus();
+              notify('已载入分享菜单并同步到云端（' + hashMenu.length + ' 道）');
+            } catch (e) {
+              state.source = '分享链接（本机）';
+              state.cloudErr = e.message;
+              renderStatus();
+              notify('已载入分享菜单到本机，云端同步失败：' + e.message, true);
+            }
+            return;
+          }
+
+          try {
+            var cloudMenu = await fetchCloudMenu();
+            if (cloudMenu) {
+              saveMenu(cloudMenu, '云端共享');
+              pruneOrder();
+            } else {
+              await pushCloudMenu(state.dishes);
+              state.source = '云端共享';
+            }
+          } catch (e) {
+            state.source = '本机记忆';
+            state.cloudErr = '云端未连通：' + e.message;
+          }
+          renderAll();
+        }
+        init();
+      })();
+    </script>
+  </body>
+</html>
