@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>本地抽奖</title>
+    <link rel="stylesheet" href="./assets/style.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="header">
+        <div>
+          <div class="kicker">离线可用 · 纯前端 · 无需安装</div>
+          <h1 class="title">本地抽奖小工具</h1>
+        </div>
+        <div class="header-actions">
+          <a class="btn btn-ghost" href="./random.html">随机抽奖</a>
+          <a class="btn btn-primary" href="./wheel.html">转盘抽奖</a>
+        </div>
+      </header>
+
+      <main class="grid">
+        <a class="card" href="./random.html">
+          <h2>随机抽奖</h2>
+          <p>粘贴选项列表，一键随机抽取；支持去重、批量抽取、历史记录。</p>
+          <div class="card-cta">打开 →</div>
+        </a>
+
+        <a class="card" href="./wheel.html">
+          <h2>转盘抽奖（可编辑）</h2>
+          <p>可视化转盘旋转抽奖；选项支持新增/删除/编辑、权重、导入导出与本地保存。</p>
+          <div class="card-cta">打开 →</div>
+        </a>
+      </main>
+
+      <footer class="footer">
+        <div class="muted">
+          提示：直接双击打开 <code>index.html</code> 即可使用。转盘选项会保存在浏览器本地（localStorage）。
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>
+

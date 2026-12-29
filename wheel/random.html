@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>随机抽奖</title>
+    <link rel="stylesheet" href="./assets/style.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="header">
+        <div>
+          <div class="kicker">本地随机抽奖</div>
+          <h1 class="title">随机抽奖</h1>
+        </div>
+        <div class="header-actions">
+          <a class="btn btn-ghost" href="./index.html">返回首页</a>
+          <a class="btn btn-ghost" href="./wheel.html">去转盘抽奖</a>
+        </div>
+      </header>
+
+      <main class="two-col">
+        <section class="panel">
+          <h2 class="panel-title">选项列表</h2>
+          <p class="muted">每行一个选项（支持用逗号/顿号/分号自动分割）。</p>
+          <textarea id="itemsInput" class="textarea" rows="14" placeholder="例如：&#10;张三&#10;李四&#10;王五"></textarea>
+
+          <div class="row">
+            <label class="check">
+              <input id="dedupe" type="checkbox" checked />
+              <span>去重</span>
+            </label>
+            <label class="check">
+              <input id="noRepeat" type="checkbox" />
+              <span>不放回（每次抽出后从池中移除）</span>
+            </label>
+          </div>
+
+          <div class="row">
+            <div class="field">
+              <label class="label" for="count">抽取数量</label>
+              <input id="count" class="input" type="number" min="1" value="1" />
+            </div>
+            <div class="spacer"></div>
+            <button id="drawBtn" class="btn btn-primary">开始抽取</button>
+          </div>
+
+          <div class="row">
+            <button id="resetPoolBtn" class="btn btn-ghost">重置抽奖池</button>
+            <button id="saveBtn" class="btn btn-ghost">保存列表</button>
+            <button id="loadBtn" class="btn btn-ghost">加载已保存</button>
+            <button id="clearBtn" class="btn btn-danger">清空</button>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2 class="panel-title">结果</h2>
+          <div id="result" class="result">等待抽取…</div>
+
+          <div class="row">
+            <button id="copyBtn" class="btn btn-ghost">复制结果</button>
+            <button id="clearHistoryBtn" class="btn btn-ghost">清空历史</button>
+          </div>
+
+          <h3 class="panel-subtitle">历史记录</h3>
+          <div id="history" class="history"></div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <div class="muted">
+          小贴士：开启“不放回”后，可用“重置抽奖池”恢复所有选项。
+        </div>
+      </footer>
+    </div>
+
+    <script src="./assets/random.js"></script>
+  </body>
+</html>
+

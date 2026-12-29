@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>转盘抽奖（可编辑）</title>
+    <link rel="stylesheet" href="./assets/style.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="header">
+        <div>
+          <div class="kicker">可编辑选项 · 权重 · 导入导出</div>
+          <h1 class="title">转盘抽奖</h1>
+        </div>
+        <div class="header-actions">
+          <a class="btn btn-ghost" href="./index.html">返回首页</a>
+          <a class="btn btn-ghost" href="./random.html">去随机抽奖</a>
+        </div>
+      </header>
+
+      <main class="wheel-layout">
+        <section class="panel wheel-panel">
+          <div class="wheel-wrap">
+            <canvas id="wheel" width="620" height="620" aria-label="抽奖转盘"></canvas>
+            <div class="pointer" aria-hidden="true"></div>
+          </div>
+
+          <div class="row wheel-actions">
+            <button id="spinBtn" class="btn btn-primary">开始旋转</button>
+            <button id="stopBtn" class="btn btn-ghost" disabled>停止</button>
+            <label class="check">
+              <input id="useWeight" type="checkbox" checked />
+              <span>按权重抽取</span>
+            </label>
+          </div>
+
+          <div class="result-line">
+            <div class="label">本次结果</div>
+            <div id="winner" class="winner">等待旋转…</div>
+          </div>
+
+          <div class="row">
+            <button id="copyWinnerBtn" class="btn btn-ghost">复制结果</button>
+            <button id="resetAnimBtn" class="btn btn-ghost">重置转盘角度</button>
+          </div>
+        </section>
+
+        <section class="panel editor-panel">
+          <h2 class="panel-title">转盘选项（可编辑）</h2>
+          <p class="muted">
+            每行一个：<code>名称,权重</code>（权重可省略，默认 1）。例如：<code>一等奖,1</code>
+          </p>
+
+          <textarea id="optionsInput" class="textarea" rows="12"></textarea>
+
+          <div class="row">
+            <button id="applyBtn" class="btn btn-primary">应用到转盘</button>
+            <button id="addSampleBtn" class="btn btn-ghost">填充示例</button>
+            <button id="clearOptionsBtn" class="btn btn-danger">清空</button>
+          </div>
+
+          <div class="row">
+            <button id="saveOptionsBtn" class="btn btn-ghost">保存到本地</button>
+            <button id="loadOptionsBtn" class="btn btn-ghost">从本地加载</button>
+            <button id="exportBtn" class="btn btn-ghost">导出 JSON</button>
+            <label class="btn btn-ghost file-btn">
+              导入 JSON
+              <input id="importFile" type="file" accept="application/json" />
+            </label>
+          </div>
+
+          <div class="row">
+            <div class="field">
+              <label class="label" for="spinTime">旋转时长（秒）</label>
+              <input id="spinTime" class="input" type="number" min="1" max="30" value="6" />
+            </div>
+            <div class="field">
+              <label class="label" for="minTurns">最少圈数</label>
+              <input id="minTurns" class="input" type="number" min="1" max="30" value="6" />
+            </div>
+            <div class="field">
+              <label class="label" for="maxTurns">最多圈数</label>
+              <input id="maxTurns" class="input" type="number" min="1" max="60" value="10" />
+            </div>
+          </div>
+
+          <h3 class="panel-subtitle">当前切片预览</h3>
+          <div id="preview" class="preview"></div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <div class="muted">
+          说明：抽取是基于你“应用到转盘”的选项列表；“按权重抽取”开启时，权重越大越容易被抽中。
+        </div>
+      </footer>
+    </div>
+
+    <script src="./assets/wheel.js"></script>
+  </body>
+</html>
+
